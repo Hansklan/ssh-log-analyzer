@@ -68,18 +68,27 @@ def get_arguments():
         help="Number of failed attempts"
     )
 
-    return parser.parse_args()
+    args = parser.parse_args()
+    if args.threshold < 1:
+        parser.error("Threshold must be greater than 0")
+    return args
 
+def main():
+    args = get_arguments()
+    failed_counts, successful_counts = parse_log(args.file)
+    suspicious_ips = detect_bruteforce(
+        failed_counts,
+        args.threshold
+    )
 
-args = get_arguments()
-failed_counts, successful_counts = parse_log(args.file)
-suspicious_ips = detect_bruteforce(
-    failed_counts,
-    args.threshold
-)
+    print("Failed login attempts:", failed_counts)
+    print("Successful login attempts:", successful_counts)
+    print("Suspicious IP addresses:", suspicious_ips)
 
-print("Failed login attempts:", failed_counts)
-print("Successful login attempts:", successful_counts)
-print("Suspicious IP addresses:", suspicious_ips)
+    save_report(failed_counts,
+                successful_counts,
+                suspicious_ips
+                )
 
-save_report(failed_counts, successful_counts, suspicious_ips)
+if __name__ == "__main__":
+    main()
